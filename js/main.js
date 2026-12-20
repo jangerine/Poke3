@@ -509,7 +509,7 @@ function renderDetail() {
           <span>노트 ${chart ? chart.notes.length : 0}개</span>${chart?.custom ? '<span>직접 편집한 채보</span>' : '<span>자동 채보</span>'}
           ${song.endAt ? `<span>${formatTime(song.endAt)}까지</span>` : ''}${song.demo ? '<span>데모 곡</span>' : ''}${song.group ? `<span>${escapeHtml(song.group)}</span>` : ''}
         </div>
-        ${chart && !chart.custom && (chart.gen || 1) < CHART_GEN ? '<button class="btn sm" data-a="regen" style="margin-top:8px">넓은 노트와 슬라이드가 들어간 새 채보로 다시 만들기</button>' : ''}
+        ${chart && !chart.custom && (chart.gen || 1) < CHART_GEN ? '<button class="btn sm" data-a="regen" style="margin-top:8px">2칸 노트가 더 많은 새 채보로 다시 만들기</button>' : ''}
       </div>
     </div>
     <div class="diffs">${diffsHtml}</div>

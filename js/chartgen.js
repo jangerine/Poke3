@@ -326,11 +326,11 @@ export async function analyzeAudio(input, sampleRate, opts = {}) {
 
 // ---------- 난이도별 설정 ----------
 const CFG = {
-  easy:   { wide: 0.1, jackRun: 0, slide: 0,    slideMax: 0, flickDir: 0,   sub: 1, nps: 1.3, minGap: 0.40, chord: 0.0,  holdBeats: 2,   overlapHold: 0,    flick: 0.03, crit: 0.03, fillBeats: 4, jack: 0.6, maxLocal: 3,  range: [5, 9] },
-  normal: { wide: 0.18, jackRun: 0.08, slide: 0.25, slideMax: 1, flickDir: 0,   sub: 2, nps: 2.3, minGap: 0.24, chord: 0.03, holdBeats: 2,   overlapHold: 0,    flick: 0.06, crit: 0.03, fillBeats: 2, jack: 0.32, maxLocal: 5,  range: [10, 16] },
-  hard:   { wide: 0.22, jackRun: 0.18,  slide: 0.4,  slideMax: 2, flickDir: 0,   sub: 2, nps: 3.5, minGap: 0.16, chord: 0.08, holdBeats: 1.5, overlapHold: 0.03, flick: 0.08, crit: 0.035, fillBeats: 2, jack: 0.22, maxLocal: 7,  range: [16, 23] },
-  expert: { wide: 0.25, jackRun: 0.25, slide: 0.5,  slideMax: 3, flickDir: 0,   sub: 4, nps: 5.1, minGap: 0.105, chord: 0.12, holdBeats: 1, overlapHold: 0.05, flick: 0.1,  crit: 0.04, fillBeats: 1, jack: 0.16, maxLocal: 10, range: [22, 30] },
-  master: { wide: 0.25, jackRun: 0.3, slide: 0.55, slideMax: 4, flickDir: 0,   sub: 4, nps: 6.9, minGap: 0.075, chord: 0.17, holdBeats: 1, overlapHold: 0.06, flick: 0.12, crit: 0.045, fillBeats: 1, jack: 0.12, maxLocal: 13, range: [26, 36] },
+  easy:   { wide: 0.6, jackRun: 0, slide: 0,    slideMax: 0, flickDir: 0,   sub: 1, nps: 1.3, minGap: 0.40, chord: 0.0,  holdBeats: 2,   overlapHold: 0,    flick: 0.03, crit: 0.03, fillBeats: 4, jack: 0.6, maxLocal: 3,  range: [5, 9] },
+  normal: { wide: 0.65, jackRun: 0.08, slide: 0.25, slideMax: 1, flickDir: 0,   sub: 2, nps: 2.3, minGap: 0.24, chord: 0.03, holdBeats: 2,   overlapHold: 0,    flick: 0.06, crit: 0.03, fillBeats: 2, jack: 0.32, maxLocal: 5,  range: [10, 16] },
+  hard:   { wide: 0.65, jackRun: 0.18,  slide: 0.4,  slideMax: 2, flickDir: 0,   sub: 2, nps: 3.5, minGap: 0.16, chord: 0.08, holdBeats: 1.5, overlapHold: 0.03, flick: 0.08, crit: 0.035, fillBeats: 2, jack: 0.22, maxLocal: 7,  range: [16, 23] },
+  expert: { wide: 0.74, jackRun: 0.25, slide: 0.5,  slideMax: 3, flickDir: 0,   sub: 4, nps: 5.1, minGap: 0.105, chord: 0.12, holdBeats: 1, overlapHold: 0.05, flick: 0.1,  crit: 0.04, fillBeats: 1, jack: 0.16, maxLocal: 10, range: [22, 30] },
+  master: { wide: 0.76, jackRun: 0.3, slide: 0.55, slideMax: 4, flickDir: 0,   sub: 4, nps: 6.9, minGap: 0.075, chord: 0.17, holdBeats: 1, overlapHold: 0.06, flick: 0.12, crit: 0.045, fillBeats: 1, jack: 0.12, maxLocal: 13, range: [26, 36] },
 };
 
 // 박마다 셋잇단(스윙) 느낌인지 알아보기: 1/3, 2/3 자리 소리가 1/4, 3/4 자리보다 확실히 세면 셋잇단
@@ -560,7 +560,7 @@ export function generateChart(an, diffKey, seedStr = 'song') {
     // 넓은 노트: 센 소리일수록 잘 나와요 (2칸, 가끔 3칸)
     let w = 1;
     if (inJack) w = prevW; // 연타는 같은 넓이로 이어서
-    else if (!n.chord && rng() < cfg.wide * (n.crit ? 1.8 : 1)) w = rng() < 0.1 && diffKey !== 'easy' ? 3 : 2;
+    else if (!n.chord && rng() < Math.min(0.9, cfg.wide * (n.crit ? 1.3 : 1))) w = rng() < 0.1 && diffKey !== 'easy' ? 3 : 2;
     if (w > 1) { note.w = w; if (note.lane > 6 - w) note.lane = 6 - w; }
     if (n.type === 'hold') {
       note.end = Math.round(n.end * 1000) / 1000;
@@ -632,7 +632,7 @@ export function soloHolds(notes) {
 }
 
 // 채보 만드는 방식이 바뀌면 숫자를 올려요 (예전 자동 채보 알아보기용)
-export const CHART_GEN = 6; // 5: 넓은 노트, 슬라이드 / 6: 넓은 노트 더 많이, 연타, 긴 슬라이드만
+export const CHART_GEN = 7; // 5: 넓은 노트, 슬라이드 / 6: 넓은 노트 더 많이, 연타, 긴 슬라이드만 / 7: 2칸 노트가 1칸보다 많게
 
 export function computeLevel(notes, diffKey) {
   const cfg = CFG[diffKey] || CFG.normal;
