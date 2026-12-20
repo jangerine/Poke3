@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>포켓몬 리듬</title>
+<meta name="claude:search" content="브라우저에서 하는 프로젝트 세카이 스타일 6레인 리듬게임입니다. 내 음악 파일을 넣으면 박자를 분석해서 다섯 난이도 채보를 자동으로 만들고, 키보드나 터치로 탭, 홀드, 플릭 노트를 칩니다. 밤하늘 같은 어두운 무대 위에 빛나는 원근 레인과 점수, 콤보, 결과 화면이 있고, 채보 편집기와 곡별 자켓 사진 칸도 있습니다.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23ff4fa3%22/%3E%3Cpath d=%22M26 14v26a8 8 0 1 0 4 7V24l16-4v14a8 8 0 1 0 4 7V10z%22 fill=%22%23fff%22/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="theme-color" content="#0b0e2a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- 타이틀 -->
+  <section id="scr-title" class="screen active">
+    <div class="title-stage">
+      <div class="title-lanes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <h1 class="logo">포켓몬 리듬</h1>
+      <p class="tagline">내 노래로 만드는 6레인 리듬게임</p>
+      <button id="btn-start" class="btn big primary">시작하기</button>
+      <div><button class="btn sm ghost btn-fs" data-fs>전체 화면</button> <button class="btn sm ghost hidden" data-chrome>크롬에서 열기</button></div>
+      <p id="title-status" class="muted small"></p>
+      <p id="cloud-status" class="muted small"></p>
+      <p id="app-version" class="muted small"></p>
+    </div>
+  </section>
+
+  <!-- 곡 선택 -->
+  <section id="scr-select" class="screen">
+    <header class="topbar">
+      <h2 class="logo small-logo">포켓몬 리듬</h2>
+      <div class="topbar-actions">
+        <label class="btn" for="file-add">곡 추가</label>
+        <input id="file-add" type="file" accept="audio/*,.mp3,.ogg,.wav,.m4a,.flac,.aac,.opus,.webm" multiple hidden>
+        <button id="btn-calib" class="btn ghost">박자 맞추기</button>
+        <button id="btn-settings" class="btn ghost">설정</button>
+        <button id="btn-gacha" class="btn ghost">뽑기 <span class="gem-chip"><span class="gem-ico"></span><span id="gem-chip">0</span></span></button>
+        <button id="btn-partners" class="btn ghost">파트너</button>
+        <button id="btn-stats" class="btn ghost">기록</button>
+        <button id="btn-backup" class="btn ghost">백업</button>
+        <button class="btn ghost btn-fs" data-fs>전체 화면</button>
+      </div>
+    </header>
+    <div class="select-body">
+      <div class="song-list-wrap">
+        <div id="daily" class="daily hidden"></div>
+        <div class="list-tools">
+          <input id="song-search" type="search" placeholder="곡 검색" aria-label="곡 검색">
+          <select id="song-sort" aria-label="정렬">
+            <option value="added">추가한 순</option>
+            <option value="title">제목 순</option>
+            <option value="bpm">BPM 순</option>
+            <option value="played">많이 한 순</option>
+            <option value="level">레벨 순 (지금 난이도)</option>
+            <option value="fav">즐겨찾기만</option>
+          </select>
+          <select id="song-group" class="hidden" aria-label="묶음"></select>
+          <button id="btn-random" class="btn ghost sm" title="아무 곡이나 고르기">랜덤</button>
+        </div>
+        <ul id="song-list" class="song-list"></ul>
+        <div id="drop-hint" class="drop-hint">음악 파일을 여기로 끌어다 놓아도 돼요</div>
+      </div>
+      <div id="song-detail" class="song-detail"></div>
+    </div>
+  </section>
+
+  <!-- 게임 -->
+  <section id="scr-game" class="screen game-screen">
+    <canvas id="game-canvas"></canvas>
+    <button id="btn-pause" class="pause-btn" aria-label="일시정지">II</button>
+    <div id="rotate-hint" class="rotate-hint hidden">
+      <div class="rh-phone" aria-hidden="true"></div>
+      <p>휴대폰을 가로로 돌려 주세요</p>
+      <p class="muted small">가로로 돌리면 이어서 할 수 있어요</p>
+      <button id="rh-portrait" class="btn sm ghost">세로로 그냥 하기</button>
+    </div>
+    <div id="pause-menu" class="overlay hidden">
+      <div class="panel center">
+        <h3>일시정지</h3>
+        <button id="btn-resume" class="btn big primary">계속하기</button>
+        <button id="btn-retry" class="btn big">처음부터</button>
+        <button id="btn-quit" class="btn big ghost">곡 선택으로</button>
+        <button id="btn-full" class="btn sm ghost btn-fs" data-fs>전체 화면</button>
+        <button class="btn sm ghost hidden" data-chrome>크롬에서 열기</button>
+        <p class="muted small">Space: 계속하기 · R: 처음부터 · Q: 곡 선택으로</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 결과 -->
+  <section id="scr-result" class="screen">
+    <div id="result-body" class="result-body"></div>
+  </section>
+
+  <!-- 채보 편집 -->
+  <section id="scr-editor" class="screen editor-screen">
+    <div id="editor-root"></div>
+  </section>
+</div>
+
+<!-- 모달 -->
+<div id="modal" class="overlay hidden"><div class="panel" id="modal-panel"></div></div>
+<div id="busy" class="overlay hidden"><div class="panel center"><p id="busy-text">분석 중…</p><div class="bar"><i id="busy-bar"></i></div></div></div>
+<div id="toast" class="toast"></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
