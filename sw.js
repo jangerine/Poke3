@@ -1,5 +1,5 @@
 // 오프라인용: 게임 파일을 저장해 두고, 인터넷이 되면 항상 새 파일을 먼저 받아요.
-const CACHE = 'pokerhythm-v21';
+const CACHE = 'pokerhythm-v22';
 const SHELL = ['./', 'index.html', 'css/style.css', 'icon.svg', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest',
   'js/main.js', 'js/game.js', 'js/chartgen.js', 'js/editor.js', 'js/audio.js', 'js/db.js', 'js/settings.js', 'js/synth.js', 'js/util.js', 'js/badges.js', 'js/resultimg.js', 'js/pixelbg.js', 'js/partners.js', 'js/builtin-partners.js', 'js/version.js', 'js/cloud.js'];
 
